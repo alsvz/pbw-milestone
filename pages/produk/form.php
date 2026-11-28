@@ -3,6 +3,9 @@
 $base = '../../'; // Path relatif ke root (naik 2 level dari pages/produk/)
 $judul = 'Tambah Produk';
 $menu_aktif = 'produk';
+$kelas_halaman = 'halaman-form-produk';
+
+include '../../includes/auth.php';
 
 // Include header dan sidebar
 include '../../includes/header.php';

@@ -130,13 +130,20 @@ if (btnLihatPassword) {
   btnLihatPassword.addEventListener('click', function() {
     const inputPassword = document.getElementById('password');
     if (inputPassword) {
-      // Toggle tipe input antara password (titik) dan text (terlihat)
-      if (inputPassword.type === 'password') {
-        inputPassword.type = 'text';
-      } else {
-        inputPassword.type = 'password';
-      }
+      const passwordTerlihat = inputPassword.type === 'password';
+      inputPassword.type = passwordTerlihat ? 'text' : 'password';
+      btnLihatPassword.classList.toggle('password-visible', passwordTerlihat);
+      btnLihatPassword.setAttribute('aria-label', passwordTerlihat ? 'Sembunyikan password' : 'Lihat password');
+      btnLihatPassword.setAttribute('aria-pressed', String(passwordTerlihat));
+
+      btnLihatPassword.classList.remove('berkedip');
+      void btnLihatPassword.offsetWidth;
+      btnLihatPassword.classList.add('berkedip');
     }
+  });
+
+  btnLihatPassword.addEventListener('animationend', function() {
+    btnLihatPassword.classList.remove('berkedip');
   });
 }
 

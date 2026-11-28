@@ -130,10 +130,11 @@ $judul = 'Login';
           <div class="input-password-wrap">
             <input class="field-input" type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password">
             <!-- Tombol lihat password (toggle tipe input) -->
-            <button type="button" class="btn-lihat-password" id="btn-lihat-password" aria-label="Lihat password">
+            <button type="button" class="btn-lihat-password" id="btn-lihat-password" aria-label="Lihat password" aria-pressed="false">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                <path class="password-eye-slash" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
               </svg>
             </button>
           </div>
