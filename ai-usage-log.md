@@ -45,28 +45,103 @@ file yang tambahkan:
 
 ---
 
-**milestone 3 (perbaikan & persiapan):**
+**milestone 3:**
 
 tujuan:
-memperbaiki tampilan dan konsistensi UI dari hasil milestone 2,
-serta mempersiapkan struktur file sebelum implementasi backend di milestone 3.
+menambahkan session dan proses login PHP sederhana dengan akun sementara.
 
 prompt:
-- memperbaiki ikon dropdown select filter kategori agar konsisten di semua browser
-- menghapus metode login sosial (Google, Facebook, Apple) dan checkbox "ingat saya" / "lupa password" dari login.php
-- menyamakan proporsi padding, margin, dan ukuran kartu di semua halaman (dashboard, produk, kategori, transaksi)
-- menyamakan tinggi toolbar (input cari, select filter, tombol tambah) agar sejajar
-- menghapus teks placeholder statis (menampilkan 1–8 dari 48 produk, dst.) dari semua halaman
-- mereset angka dummy di dashboard menjadi 0
-- merename pages/*/index.php menjadi nama deskriptif (produk.php, kategori.php, transaksi.php) dan update semua link terkait
-(prompt digunakan untuk Kiro AI)
+tambahkan kode berikut ke `login.php`:
+
+```php
+<?php
+session_start();
+
+if (isset($_SESSION['user_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+// Daftar akun sementara — akan diganti tabel users di Milestone 4
+$daftar_akun = [
+    ['id' => 1, 'username' => 'bos', 'password' => 'bos123', 'nama' => 'Bos'],
+    ['id' => 2, 'username' => 'kasir', 'password' => 'kasir123', 'nama' => 'Kasir'],
+];
+
+// Pola materi dosen: function menerima parameter, foreach, if/AND, return
+function cekLogin(string $user, string $pass) {
+    global $daftar_akun;
+    foreach ($daftar_akun as $akun) {
+        if ($user == $akun['username'] AND $pass == $akun['password']) {
+            return $akun;
+        }
+    }
+    return false;
+}
+
+
+$pesan_error   = '';
+$pesan_sukses  = '';
+$username_input = '';
+$percobaan_salah = (int) ($_SESSION['login_attempts'] ?? 0);
+if ($percobaan_salah >= 3) {
+    $percobaan_salah = 0;
+    $_SESSION['login_attempts'] = 0;
+}
+
+if (isset($_GET['logout']) && $_GET['logout'] === '1') {
+    $pesan_sukses = 'Anda berhasil keluar';
+}
+
+// Pola materi dosen: pemrosesan hanya berjalan jika method POST
+if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    $username_input = trim($_POST['username'] ?? '');
+    $password_input = $_POST['password'] ?? '';
+
+    // var_dump($_POST); // aktifkan untuk debug
+
+    if ($username_input === '' OR $password_input === '') {
+        $pesan_error = 'Username dan password wajib diisi';
+    } else {
+        $hasil = cekLogin($username_input, $password_input);
+        if ($hasil !== false) {
+            unset($_SESSION['login_attempts']);
+            session_regenerate_id(true);
+            $_SESSION['user_id']  = $hasil['id'];
+            $_SESSION['username'] = $hasil['username'];
+            $_SESSION['nama']     = $hasil['nama'];
+            $_SESSION['flash']    = 'Selamat datang, ' . $hasil['nama'] . '!';
+            header('Location: dashboard.php');
+            exit;
+        } else {
+            $percobaan_salah++;
+            $_SESSION['login_attempts'] = $percobaan_salah >= 3 ? 0 : $percobaan_salah;
+            $pesan_error = 'Username atau password salah';
+        }
+    }
+}
+```
 
 file yang diubah:
-- assets/css/style.css — perbaikan select-filter (custom chevron SVG, appearance:none), konsistensi judul-halaman, kartu, toolbar, ringkasan-grid
-- login.php — hapus tombol sosial, pemisah "atau masuk dengan", checkbox ingat saya, link lupa password
-- includes/sidebar.php — update link navigasi ke nama file baru
-- dashboard.php — reset angka kartu ringkasan ke 0, update link "Lihat Semua" ke transaksi.php
-- pages/produk/index.php → pages/produk/produk.php — hapus teks info pagination
-- pages/kategori/index.php → pages/kategori/kategori.php — hapus teks info, reset jumlah produk ke 1
-- pages/transaksi/index.php → pages/transaksi/transaksi.php — hapus teks info dan kartu catatan milestone
+- `login.php` — menambahkan session, daftar akun sementara, fungsi cek login, dan pemrosesan login.
 
+perubahan tambahan:
+
+tujuan:
+menambahkan feedback visual saat login, transisi masuk dashboard, dan menyesuaikan tampilan login di HP.
+
+prompt:
+- pertahankan password setelah login gagal pertama dan kedua, kosongkan setelah tiga kali gagal, dan beri feedback getar/animasi saat error
+- tambahkan animasi kedip dan perubahan ikon mata saat password ditampilkan atau disembunyikan
+- tampilkan skeleton dashboard dengan shimmer kiri ke kanan hanya pada area konten saat transisi login berhasil
+- sesuaikan tampilan login HP dengan banner sambutan di atas dan form ringkas di bawah, tanpa mengubah tampilan desktop
+- sembunyikan scrollbar di form produk tanpa mematikan fungsi scroll
+- pastikan form produk memakai session agar nama pengguna yang login tampil di header
+
+file yang diubah:
+- `login.php` — markup skeleton dashboard dan ikon toggle password
+- `assets/js/app.js` — feedback login, toggle password, dan transisi skeleton
+- `assets/css/style.css` — layout login HP, animasi feedback, shimmer, dan scrollbar khusus form produk
+- `includes/header.php` — dukungan kelas halaman khusus untuk form produk
+- `includes/footer.php` — pemuatan JavaScript dengan cache-busting
+- `pages/produk/form.php` — proteksi session dan kelas halaman untuk scrollbar
