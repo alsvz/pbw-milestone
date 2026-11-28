@@ -12,7 +12,7 @@ include '../../includes/sidebar.php';
 <!-- Konten utama -->
 <main class="konten">
   <!-- Judul form: "Tambah Produk Baru" untuk mode tambah,
-       berubah jadi "Edit Produk" di mode edit (nanti di Milestone 3) -->
+  berubah jadi "Edit Produk" di mode edit (nanti di Milestone 3) -->
   <h1 class="judul-halaman">Tambah Produk Baru</h1>
   
   <!-- Pesan sukses (disembunyikan dulu, tampil lewat JS jika valid) -->

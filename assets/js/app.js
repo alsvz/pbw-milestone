@@ -149,8 +149,10 @@ if (formLogin) {
   formLogin.addEventListener('submit', function(e) {
     bersihkanError();
 
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
+    const inputUsername = document.getElementById('username');
+    const inputPassword = document.getElementById('password');
+    const username = inputUsername.value.trim();
+    const password = inputPassword.value.trim();
     let valid = true;
 
     if (username === '') {
@@ -166,8 +168,79 @@ if (formLogin) {
     // Jika tidak valid, cegah submit — biarkan PHP yang proses jika valid
     if (!valid) {
       e.preventDefault();
+      return;
     }
+
+    e.preventDefault();
+    kirimFormLogin();
   });
+
+  async function kirimFormLogin() {
+    const tombolSubmit = formLogin.querySelector('[type="submit"]');
+    tombolSubmit.disabled = true;
+
+    try {
+      const response = await fetch(formLogin.action || window.location.href, {
+        method: 'POST',
+        body: new FormData(formLogin)
+      });
+
+      if (response.redirected) {
+        const skeletonDashboard = document.getElementById('dashboard-skeleton');
+        if (skeletonDashboard) {
+          skeletonDashboard.classList.add('aktif');
+          skeletonDashboard.setAttribute('aria-hidden', 'false');
+          await new Promise(function(resolve) {
+            window.setTimeout(resolve, 350);
+          });
+        }
+        window.location.assign(response.url);
+        return;
+      }
+
+      const halaman = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const errorServer = halaman.getElementById('login-error');
+      if (!response.ok || !errorServer) {
+        tampilkanPesanLogin('Tidak dapat memproses login. Silakan coba lagi.');
+        berikanHapticLogin();
+        return;
+      }
+
+      tampilkanPesanLogin(errorServer.textContent.trim());
+      const percobaanSalah = Number(errorServer.dataset.attempts || 0);
+      if (percobaanSalah >= 3) {
+        document.getElementById('password').value = '';
+      }
+      berikanHapticLogin();
+    } catch (error) {
+      tampilkanPesanLogin('Tidak dapat menghubungi server. Silakan coba lagi.');
+      berikanHapticLogin();
+    } finally {
+      tombolSubmit.disabled = false;
+    }
+  }
+
+  function berikanHapticLogin() {
+    if (typeof navigator.vibrate === 'function') {
+      navigator.vibrate([100, 50, 100]);
+    }
+
+    formLogin.classList.remove('error-haptic');
+    void formLogin.offsetWidth;
+    formLogin.classList.add('error-haptic');
+  }
+
+  function tampilkanPesanLogin(pesan) {
+    let elemenPesan = document.getElementById('login-error');
+    if (!elemenPesan) {
+      elemenPesan = document.createElement('div');
+      elemenPesan.className = 'login-pesan-error';
+      elemenPesan.id = 'login-error';
+      elemenPesan.setAttribute('role', 'alert');
+      formLogin.insertBefore(elemenPesan, formLogin.querySelector('.field'));
+    }
+    elemenPesan.textContent = pesan;
+  }
 }
 
 

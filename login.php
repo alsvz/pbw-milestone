@@ -12,8 +12,8 @@ $daftar_akun = [
     ['id' => 2, 'username' => 'kasir', 'password' => 'kasir123', 'nama' => 'Kasir'],
 ];
 
-// Meniru pola materi dosen: function menerima parameter, foreach, if/AND, return
-function cekLogin($user, $pass) {
+// Pola materi dosen: function menerima parameter, foreach, if/AND, return
+function cekLogin(string $user, string $pass) {
     global $daftar_akun;
     foreach ($daftar_akun as $akun) {
         if ($user == $akun['username'] AND $pass == $akun['password']) {
@@ -23,15 +23,21 @@ function cekLogin($user, $pass) {
     return false;
 }
 
+
 $pesan_error   = '';
 $pesan_sukses  = '';
 $username_input = '';
+$percobaan_salah = (int) ($_SESSION['login_attempts'] ?? 0);
+if ($percobaan_salah >= 3) {
+    $percobaan_salah = 0;
+    $_SESSION['login_attempts'] = 0;
+}
 
 if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     $pesan_sukses = 'Anda berhasil keluar';
 }
 
-// Meniru pola materi dosen: pemrosesan hanya berjalan jika method POST
+// Pola materi dosen: pemrosesan hanya berjalan jika method POST
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $username_input = trim($_POST['username'] ?? '');
     $password_input = $_POST['password'] ?? '';
@@ -43,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     } else {
         $hasil = cekLogin($username_input, $password_input);
         if ($hasil !== false) {
+            unset($_SESSION['login_attempts']);
             session_regenerate_id(true);
             $_SESSION['user_id']  = $hasil['id'];
             $_SESSION['username'] = $hasil['username'];
@@ -51,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             header('Location: dashboard.php');
             exit;
         } else {
+            $percobaan_salah++;
+            $_SESSION['login_attempts'] = $percobaan_salah >= 3 ? 0 : $percobaan_salah;
             $pesan_error = 'Username atau password salah';
         }
     }
@@ -103,7 +112,7 @@ $judul = 'Login';
 
         <!-- Pesan error (tampil jika ada kesalahan login) -->
         <?php if (!empty($pesan_error)): ?>
-        <div class="login-pesan-error" id="login-error">
+        <div class="login-pesan-error" id="login-error" data-attempts="<?php echo $percobaan_salah; ?>">
             <?php echo htmlspecialchars($pesan_error); ?>
         </div>
         <?php endif; ?>
@@ -138,7 +147,80 @@ $judul = 'Login';
     
   </div>
 
+  <div class="dashboard-skeleton" id="dashboard-skeleton" role="status" aria-label="Memuat dashboard" aria-hidden="true">
+    <div class="skeleton-topbar">
+      <div class="skeleton-brand">StokFlow</div>
+      <div class="skeleton-header-right">
+        <span class="skeleton-static-user">Pengguna</span>
+      </div>
+    </div>
+    <div class="skeleton-layout">
+      <aside class="skeleton-sidebar" aria-hidden="true">
+        <nav>
+          <ul class="skeleton-menu">
+            <li class="skeleton-menu-row aktif"><span class="skeleton-nav-icon"></span>Dashboard</li>
+            <li class="skeleton-menu-row"><span class="skeleton-nav-icon"></span>Produk</li>
+            <li class="skeleton-menu-row"><span class="skeleton-nav-icon"></span>Kategori</li>
+            <li class="skeleton-menu-row"><span class="skeleton-nav-icon"></span>Transaksi</li>
+            <li class="skeleton-menu-row"><span class="skeleton-nav-icon"></span>Logout</li>
+          </ul>
+        </nav>
+      </aside>
+      <main class="skeleton-content" aria-hidden="true">
+        <span class="skeleton-block skeleton-title"></span>
+        <div class="skeleton-cards">
+          <div class="skeleton-card">
+            <span class="skeleton-block skeleton-icon"></span>
+            <div class="skeleton-card-lines">
+              <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+              <span class="skeleton-block skeleton-line"></span>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <span class="skeleton-block skeleton-icon"></span>
+            <div class="skeleton-card-lines">
+              <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+              <span class="skeleton-block skeleton-line"></span>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <span class="skeleton-block skeleton-icon"></span>
+            <div class="skeleton-card-lines">
+              <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+              <span class="skeleton-block skeleton-line"></span>
+            </div>
+          </div>
+          <div class="skeleton-card">
+            <span class="skeleton-block skeleton-icon"></span>
+            <div class="skeleton-card-lines">
+              <span class="skeleton-block skeleton-line skeleton-line-short"></span>
+              <span class="skeleton-block skeleton-line"></span>
+            </div>
+          </div>
+        </div>
+        <section class="skeleton-table-card">
+          <div class="skeleton-table-heading">
+            <span class="skeleton-block skeleton-table-title"></span>
+            <span class="skeleton-block skeleton-table-action"></span>
+          </div>
+          <div class="skeleton-table-row">
+            <span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span>
+          </div>
+          <div class="skeleton-table-row">
+            <span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span>
+          </div>
+          <div class="skeleton-table-row">
+            <span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span>
+          </div>
+          <div class="skeleton-table-row">
+            <span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span><span class="skeleton-block skeleton-cell"></span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
   <!-- JavaScript -->
-  <script src="<?php echo $base; ?>assets/js/app.js"></script>
+  <script src="<?php echo $base; ?>assets/js/app.js?v=<?php echo filemtime(__DIR__ . '/assets/js/app.js'); ?>"></script>
 </body>
 </html>
