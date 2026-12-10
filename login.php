@@ -55,6 +55,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $_SESSION['username'] = $hasil['username'];
             $_SESSION['nama']     = $hasil['nama'];
             $_SESSION['flash']    = 'Selamat datang, ' . $hasil['nama'] . '!';
+
+            if (
+                isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+                strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest'
+            ) {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['redirect' => 'dashboard.php']);
+                exit;
+            }
+
             header('Location: dashboard.php');
             exit;
         } else {

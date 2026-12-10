@@ -26,15 +26,16 @@ function updateTanggalJam() {
   const bulan  = namaBulan[sekarang.getMonth()];
   const tahun  = sekarang.getFullYear();
   
-  const jam   = padZero(sekarang.getHours());
+  const jam   = padZero(sekarang.getHours() % 12 || 12);
   const menit = padZero(sekarang.getMinutes());
+  const periode = sekarang.getHours() >= 12 ? 'PM' : 'AM';
 
   if (elemenTanggalTengah) {
     elemenTanggalTengah.textContent = `${hari}, ${tanggal} ${bulan} ${tahun}`;
   }
 
   if (elemenTanggalJam) {
-    elemenTanggalJam.textContent = `${jam}:${menit}`;
+    elemenTanggalJam.textContent = `${jam}:${menit} ${periode}`;
   }
 }
 
@@ -189,8 +190,31 @@ if (formLogin) {
     try {
       const response = await fetch(formLogin.action || window.location.href, {
         method: 'POST',
-        body: new FormData(formLogin)
+        body: new FormData(formLogin),
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
       });
+
+      const tipeKonten = response.headers.get('content-type') || '';
+      if (tipeKonten.indexOf('application/json') !== -1) {
+        const hasilLogin = await response.json();
+        if (!response.ok || !hasilLogin.redirect) {
+          tampilkanPesanLogin('Tidak dapat memproses login. Silakan coba lagi.');
+          return;
+        }
+
+        const skeletonDashboard = document.getElementById('dashboard-skeleton');
+        if (skeletonDashboard) {
+          skeletonDashboard.classList.add('aktif');
+          skeletonDashboard.setAttribute('aria-hidden', 'false');
+          await new Promise(function(resolve) {
+            window.setTimeout(resolve, 350);
+          });
+        }
+        window.location.assign(hasilLogin.redirect);
+        return;
+      }
 
       if (response.redirected) {
         const skeletonDashboard = document.getElementById('dashboard-skeleton');

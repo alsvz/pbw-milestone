@@ -24,7 +24,7 @@
   --spasi-lg: 1.5rem;
   --spasi-xl: 2rem;
   
-  --lebar-sidebar: 240px;
+  --lebar-sidebar: 88px;
   --tinggi-topbar: 64px;
 }
 
@@ -36,7 +36,7 @@
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 15px;
   line-height: 1.6;
   color: var(--warna-teks);
@@ -74,7 +74,7 @@ button {
   right: 0;
   height: var(--tinggi-topbar);
   background-color: var(--warna-bg);
-  border-bottom: 1px solid var(--warna-border);
+  border-bottom: none;
   display: flex;
   align-items: center;
   padding: 0 var(--spasi-lg);
@@ -102,7 +102,7 @@ button {
   padding: 6px 14px;
   background-color: var(--warna-bg-kedua);
   border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--warna-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .tanggal-tengah {
@@ -112,7 +112,7 @@ button {
   padding: 6px 14px;
   background-color: var(--warna-bg-kedua);
   border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--warna-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -124,7 +124,7 @@ button {
   padding: 6px 14px;
   background-color: var(--warna-bg-kedua);
   border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--warna-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* Tombol menu (hanya mobile) */
@@ -162,7 +162,7 @@ button {
   width: 280px;
   height: calc(100vh - var(--tinggi-topbar));
   background-color: var(--warna-bg);
-  border-right: 1px solid var(--warna-border);
+  border-right: none;
   padding: var(--spasi-lg);
   overflow-y: auto;
   transition: left 0.3s ease;
@@ -249,10 +249,10 @@ button {
 /* Kartu */
 .kartu {
   background-color: var(--warna-bg);
-  border-radius: var(--radius-besar);
+  border-radius: 24px;
   padding: var(--spasi-lg);
-  box-shadow: var(--bayangan);
-  border: 1px solid var(--warna-border);
+  box-shadow: var(--bayangan-sedang);
+  border: none;
 }
 
 /* Jarak antar kartu yang ditumpuk vertikal */
@@ -395,6 +395,17 @@ button {
     position: fixed;
     left: 0;
     width: var(--lebar-sidebar);
+    padding: var(--spasi-lg) var(--spasi-sm);
+  }
+
+  .menu-item a {
+    justify-content: center;
+    gap: 0;
+    padding: var(--spasi-sm);
+  }
+
+  .menu-label {
+    display: none;
   }
   
   /* Overlay tidak dipakai di desktop */
@@ -878,10 +889,10 @@ button {
 
 .kartu-ringkasan {
   background-color: var(--warna-bg);
-  border-radius: var(--radius-besar);
+  border-radius: 24px;
   padding: var(--spasi-md);   /* padding lebih kecil di mobile agar muat */
-  box-shadow: var(--bayangan);
-  border: 1px solid var(--warna-border);
+  box-shadow: var(--bayangan-sedang);
+  border: none;
   display: flex;
   align-items: center;
   gap: var(--spasi-sm);
@@ -978,13 +989,13 @@ button {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   padding: var(--spasi-md);
-  border-bottom: 2px solid var(--warna-border);
+  border-bottom: none;
   white-space: nowrap;
 }
 
 .tabel tbody td {
   padding: var(--spasi-md);
-  border-bottom: 1px solid var(--warna-border);
+  border-bottom: none;
   font-size: 14px;
   color: var(--warna-teks);
 }
